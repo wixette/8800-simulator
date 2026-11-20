@@ -585,7 +585,7 @@ in *Load*.
 *Load* puts an example's bytes in memory from 0000H, with zeros in any
 gap, and RESET leaves the PC at 0000H. So an `ORG` puts the bytes at
 their addresses, with zeros below them, and an `END` start address is
-not used. **Assemble** follows both. None of the fourteen examples has
+not used. **Assemble** follows both. None of the fifteen examples has
 either.
 
 Both menus read the files once, when either first needs them.

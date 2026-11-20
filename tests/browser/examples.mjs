@@ -10,7 +10,7 @@ export default async function(h) {
     await press('#load-button'); await sleep(800);
     const load = await labels('#load-dropdown ul');
     const exampleIds = load.filter(v => v && v.startsWith('example:')).map(v => v.slice(8));
-    verify('Load offers the 14 examples', exampleIds.length === 14, exampleIds.length);
+    verify('Load offers the 15 examples', exampleIds.length === 15, exampleIds.length);
     verify('Load still offers 4K BASIC', load.some(v => /basic/i.test(v || '')));
     // Choose Pattern shift from Load
     await press('#load-dropdown li[data-value="example:pattern-shift"]'); await sleep(400);
@@ -26,7 +26,7 @@ export default async function(h) {
     await press('#asm-examples-button'); await sleep(500);
     const asm = await labels('#asm-examples-list');
     const asmIds = asm.filter(v => v && !v.startsWith('#'));
-    verify('Assembler offers the same 14, in the same order', JSON.stringify(asmIds) === JSON.stringify(exampleIds), JSON.stringify(asmIds));
+    verify('Assembler offers the same 15, in the same order', JSON.stringify(asmIds) === JSON.stringify(exampleIds), JSON.stringify(asmIds));
     verify('Assembler offers no 4K BASIC', !asmIds.some(v => /basic/i.test(v)));
     await press('#asm-examples-list li[data-value="tty-subroutines"]'); await sleep(400);
     const src = await js(`document.getElementById('asm-source').value`);
@@ -57,6 +57,17 @@ export default async function(h) {
     await press('#nav-tty'); await sleep(300);
     const paper = await js(`document.getElementById('tty-paper').textContent`);
     verify('tty-hello prints its greeting', /HELLO, WORLD!/.test(paper), JSON.stringify(paper.replace(/\s+/g, " ").trim()));
+    // An example that needs more memory than is installed gets it.
+    verify('the machine is still 256 bytes', (await js(`panel.sim.mem.length`)) === 256);
+    await press('#load-button'); await sleep(300);
+    await press('#load-dropdown li[data-value="example:postfix-calc"]'); await sleep(300);
+    verify('postfix-calc installs 4 KB first', (await js(`panel.sim.mem.length`)) === 4096);
+    verify('and the Memory menu says so', /4 KB/.test(await js(`document.getElementById('memory-size').textContent`)),
+           await js(`document.getElementById('memory-size').textContent`));
+    await press('#s-sw-run'); await sleep(500);
+    await js(`panel.sio.receiveText('256 4 +\\r')`); await sleep(1000);
+    const calc = await js(`document.getElementById('tty-paper').textContent`);
+    verify('postfix-calc works 256 4 +', /256 4 \+\s+260\s/.test(calc), JSON.stringify(calc.replace(/\s+/g, " ").trim()));
     await viewport(390, 844); await press('#load-button'); await sleep(300);
     await press('#load-dropdown li[data-value="example:kill-the-bit"]'); await sleep(300);
     const ov = await js(`(() => { const e = document.getElementById('status-text'); return [e.scrollWidth, e.clientWidth, document.documentElement.scrollWidth]; })()`);

@@ -32,6 +32,7 @@ the teletype, each group from the simplest up.
 | [tty-subroutines.asm](tty-subroutines.asm) | 46 B | Teletype | Echoes what you type | Subroutines: `CALL`, `RET`, and the stack |
 | [print-number.asm](print-number.asm) | 59 B | Teletype | Prints the byte at 0080H in decimal, then halts | Repeated subtraction, `PUSH` and `POP` |
 | [guess-letter.asm](guess-letter.asm) | 218 B | Teletype | A guessing game, with HIGHER and LOWER | A whole program: messages, a counter, subroutines |
+| [postfix-calc.asm](postfix-calc.asm) | 442 B | Teletype | A four-function Reverse Polish calculator on 16-bit numbers; needs 4 KB | The stack as a data structure, 16-bit multiply and divide |
 
 ## Loading a program
 
@@ -68,6 +69,7 @@ tty-leds        db 00 e6 01 c2 00 00 db 01 e6 7f d3 ff d3 01 c3 00 00
 tty-subroutines 31 00 01 cd 16 00 cd 22 00 fe 0d c2 03 00 3e 0a cd 22 00 c3 03 00 db 00 e6 01 c2 16 00 db 01 e6 7f c9 f5 db 00 e6 80 c2 23 00 f1 d3 01 c9
 print-number    31 00 01 3a 80 00 06 64 cd 20 00 06 0a cd 20 00 c6 30 cd 2f 00 3e 0d cd 2f 00 3e 0a cd 2f 00 76 0e 2f 0c 90 d2 22 00 80 f5 79 cd 2f 00 f1 c9 f5 db 00 e6 80 c2 30 00 f1 d3 01 c9
 guess-letter    31 ff 00 21 87 00 cd 65 00 04 db 00 e6 01 c2 09 00 db 01 78 fe 1a da 1e 00 d6 1a c3 14 00 c6 41 47 16 00 21 b0 00 cd 65 00 cd 70 00 4f cd 7c 00 14 79 b8 ca 48 00 da 3f 00 21 bd 00 c3 42 00 21 b5 00 cd 65 00 c3 23 00 21 c4 00 cd 65 00 7a fe 0a da 56 00 3e 09 c6 30 4f cd 7c 00 21 d0 00 cd 65 00 c3 00 00 7e b7 c8 4f cd 7c 00 23 c3 65 00 db 00 e6 01 c2 70 00 db 01 e6 7f c9 db 00 e6 80 c2 7c 00 79 d3 01 c9 0d 0a 47 55 45 53 53 20 4d 59 20 4c 45 54 54 45 52 20 41 2d 5a 2e 20 41 4e 59 20 4b 45 59 20 53 54 41 52 54 53 2e 0d 0a 00 0d 0a 3f 20 00 20 48 49 47 48 45 52 00 20 4c 4f 57 45 52 00 20 47 4f 54 20 49 54 20 49 4e 20 00 20 54 52 49 45 53 2e 0d 0a 00
+postfix-calc    31 ef 04 21 73 01 cd 9d 00 0e 0d cd a8 00 0e 0a cd a8 00 21 8e 01 cd 9d 00 21 f0 05 22 00 02 21 00 00 11 00 00 01 00 00 c3 2b 00 db 00 e6 01 c2 2b 00 db 01 d3 01 e6 7f fe 0d ca 88 00 32 b9 01 fe 30 d2 4d 00 fe 20 ca 81 00 c3 68 00 01 0a 00 d6 30 f5 7d 84 a7 c2 5e 00 f1 6f c3 2b 00 eb cd c2 00 f1 4f 09 c3 2b 00 c1 d1 fe 2b cc b3 00 fe 2d cc b6 00 fe 2a cc c2 00 fe 2f cc df 00 c3 2b 00 e5 21 00 00 c3 2b 00 3a b9 01 fe 20 c2 91 00 e1 cd 17 01 21 00 00 11 00 00 c3 13 00 7e b7 c8 4f cd a8 00 23 c3 9d 00 db 00 e6 80 c2 a8 00 79 d3 01 c9 eb 09 c9 c5 79 2f 4f 78 2f 47 03 eb 09 c1 c9 21 00 00 3e 10 78 1f 47 79 1f 4f d2 d1 00 19 af eb cd 10 01 eb af 79 80 a7 c2 c7 00 c9 21 00 00 3e 10 f5 f1 b7 f5 ca 0d 01 f1 3d f5 eb cd 10 01 eb cd 10 01 7c b8 da e5 00 c2 03 01 7d b9 da e5 00 d5 eb cd b6 00 d1 13 c3 e5 00 f1 eb c9 7d 17 6f 7c 17 67 c9 3e 0d d3 01 3e 0a d3 01 16 00 01 10 27 cd 4a 01 01 e8 03 cd 4a 01 01 64 00 cd 4a 01 01 0a 00 cd 4a 01 16 01 01 01 00 cd 4a 01 3e 0d d3 01 3e 0a d3 01 c9 1e 00 7c b8 da 63 01 c2 59 01 7d b9 da 63 01 7d 91 6f 7c 98 67 1c c3 4c 01 7b b7 c2 6b 01 7a b7 c8 16 01 7b c6 30 d3 01 c9 54 68 65 20 47 48 43 20 50 6f 73 74 66 69 78 20 43 61 6c 63 75 6c 61 74 6f 72 00 74 68 69 73 20 69 73 20 61 20 72 6f 62 62 65 72 79 2c 20 67 69 76 65 20 6d 65 20 79 6f 75 72 20 65 71 75 61 74 69 6f 6e 21 20 00 00
 ```
 
 The authentic way is the front panel, in octal, the way the original
@@ -102,14 +104,15 @@ teletype programs wait for keys.
 ## The 256 byte limit
 
 The simulated machine starts with 256 bytes of memory, as the Altair
-8800 did in its base configuration, and every program here fits in it -
+8800 did in its base configuration, and every program here but one fits in it -
 below 0100H, data and stack included - so none of them needs a memory
-board installed. It also means the address lamps above A7 stay dark for
+board installed. The exception is the postfix calculator, which needs
+4 KB; loading it from the *Load* menu installs that first. It also means the address lamps above A7 stay dark for
 ordinary programs; Kill the Bit lights them only through the address
 bus trick described in its own source.
 
 4 KB and 8 KB can be installed from the *Memory* menu; that is for
-running 4K BASIC, not for these.
+running 4K BASIC and the postfix calculator, not for the others.
 
 ## Adding a program
 
@@ -134,6 +137,10 @@ through, so the simulator can say where to watch it. The program is
 assembled at 0000H unless an `ORG` says otherwise. The hex block above
 is the only other copy of its bytes, and the tests check it matches.
 
+A program that needs more than 256 bytes says so with one more header
+line, `;;; memory: 4096` or `;;; memory: 8192`: the *Load* menu
+installs that much memory before loading it, if there is less.
+
 Start it at 0000H. The *Load* menu puts the bytes in from 0000H, zeros
 filling any gap, and leaves the PC at 0000H, so it does not use a
 start address given by `END`, and below an `ORG` the machine would run
@@ -146,7 +153,8 @@ order; both the *Load* menu and the Assembler's *Examples* menu read
 that list.
 
 `npm test` then checks, for every program here, that it assembles
-without an error, that it fits in 256 bytes, that it says where to
+without an error, that it fits in 256 bytes (or the memory its
+header asks for), that it says where to
 watch it, and that both menus offer it. Add a test to
 [../tests/examples.test.js](../tests/examples.test.js) for what your
 program is actually supposed to do.
