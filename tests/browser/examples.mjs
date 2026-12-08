@@ -94,6 +94,17 @@ export default async function(h) {
     await js(`panel.sio.receiveText('5110 1 +\\r')`); await sleep(1000);
     const calc2 = await js(`document.getElementById('tty-paper').textContent`);
     verify('postfix-calc works 5110 1 +', /5110 1 \+\s+5111\s/.test(calc2), JSON.stringify(calc2.replace(/\s+/g, " ").trim().slice(-80)));
+    // The Assembler's errors follow the Memory menu, not only the next
+    // edit: 1000H is past 4 KB and inside 8 KB.
+    await press('#nav-asm'); await sleep(300);
+    await setSource(' ORG 1000H\n HLT'); await sleep(800);
+    verify('at 4 KB, 1000H is too big', !(await js(`document.getElementById('asm-errors').hidden`)));
+    await press('#memory-button'); await sleep(300);
+    await press('#memory-dropdown li[data-value="8192"]'); await sleep(300);
+    verify('8 KB from the Memory menu clears the error', await js(`document.getElementById('asm-errors').hidden`));
+    await press('#memory-button'); await sleep(300);
+    await press('#memory-dropdown li[data-value="4096"]'); await sleep(300);
+    verify('and 4 KB brings it back', !(await js(`document.getElementById('asm-errors').hidden`)));
     await viewport(390, 844); await press('#load-button'); await sleep(300);
     await press('#load-dropdown li[data-value="example:kill-the-bit"]'); await sleep(300);
     const ov = await js(`(() => { const e = document.getElementById('status-text'); return [e.scrollWidth, e.clientWidth, document.documentElement.scrollWidth]; })()`);

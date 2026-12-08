@@ -19,6 +19,7 @@
  */
 
 import {Asm8080} from './asm8080.js';
+import {asmtab} from './asmtab.js';
 import {l10n} from './l10n.js';
 import {Link} from './link.js';
 import {panel} from './panel.js';
@@ -441,6 +442,9 @@ panel.onSetMemSize = function(memSize) {
     panel.onPowerOff();
     // And the cards in the box follow (js/box.js).
     panel.box.setMemSize(memSize);
+    // The Assembler's errors were found for the old size: a program too
+    // big for it may fit now, or one that fitted may not.
+    asmtab.refresh();
     panel.setStatus('status-mem-installed',
                     {size: panel.formatMemSize(memSize)}, 'warn');
 };

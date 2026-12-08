@@ -303,7 +303,9 @@ The program must fit the memory installed. If it does not, the error
 says how much it needs: *This program reaches 1234H, but the machine
 has 256 B of memory. Install more in the Memory menu.* Two parts of a
 program assembled to the same address (by `ORG`) are an error too,
-naming both lines.
+naming both lines. The source is assembled again whenever the memory
+changes, so this error comes and goes with the Memory menu, not only
+with the next edit.
 
 A program can say what it needs, with a header line as the examples
 have their name: `;;; memory: 4096` or `;;; memory: 8192`. It is then

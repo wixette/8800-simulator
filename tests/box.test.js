@@ -12,6 +12,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
+import {asmtab} from '../js/asmtab.js';
 import {Box, CARD_IDS, MOVE_S, NEEDS_IN, PARTS, PREREQS, QUICK_MOVE_S, WAITS, fittedFor} from '../js/box.js';
 import {l10n} from '../js/l10n.js';
 import {panel} from '../js/app.js';
@@ -380,11 +381,14 @@ test('switching off, by the switch or by new memory, leaves the box as it is', (
     assert.ok(!panel.isPoweredOn);
     panel.box.takeOut('case.top', false);
     panel.box.snap();
+    // The Assembler finds its errors again, for the new size (L15).
+    const refresh = t.mock.method(asmtab, 'refresh', () => {});
     panel.onSetMemSize(4096);
     panel.box.snap();
     assert.ok(panel.box.isOut('case.top'), 'the lid is still off');
     assert.deepStrictEqual(panel.box.cards(), ['cpu', 'mem4k_0', 'sio', 'sio2'],
                            'and the cards are the new memory\'s');
+    assert.strictEqual(refresh.mock.callCount(), 1, 'and the Assembler is told');
 });
 
 test('a box refusal names its part in the reader\'s language', (t) => {
