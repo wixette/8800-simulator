@@ -259,9 +259,10 @@ Try the *Teletype Examples* from the Load menu, in this order:
 4. **Guess my letter** is a game. It thinks of a letter and says
    HIGHER or LOWER. Halve the alphabet each time and 26 letters fall to
    five tries.
-5. **Postfix calculator**, written by GHC students, works sums in
-   Reverse Polish notation: type `2 3 4 * +` and press Enter for 14. It
-   needs 4 KB, which Load installs for you.
+5. **Postfix calculator**, written by students at the
+   [Grace Hopper Center](https://ghc.apsva.us/about-grace-hopper-center/),
+   works sums in Reverse Polish notation: type `2 3 4 * +` and press
+   Enter for 14. It needs 4 KB, which Load installs for you.
 
 The keys a PC keyboard lacks, such as BREAK, RUBOUT and LINE FEED, are
 along the top of the paper; on a phone, where the paper takes the whole

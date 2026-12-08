@@ -18,8 +18,9 @@
 ; prints 65535. Type only digits, spaces and + - * /: any other key is
 ; taken as a digit or an operator, and the answer is nonsense.
 ;
-; Written by GHC students Mason, Stephen, Giselle, Delanie, Waleed, Nathan
-; and Dimitri.
+; Written by Mason, Stephen, Giselle, Delanie, Waleed, Nathan and Dimitri,
+; students at the Grace Hopper Center (GHC):
+; https://ghc.apsva.us/about-grace-hopper-center/
 ; Source: https://codeberg.org/GHC_Students/stackpancake (GPL-2.0).
 ; Long comments are wrapped to fit the editor, and the spelling in them
 ; corrected. The code is as they wrote it but for four fixes, each marked
