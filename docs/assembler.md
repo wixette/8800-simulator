@@ -793,8 +793,8 @@ the tests run. The first set, written new:
 
 They began in `examples/source/`, beside the listings of the Load
 menu's ten. Two sets that differed were one too many (@cj0ne5), so all
-of them are now source in `examples/`, fourteen programs, with one
-README. The new hello took the place of the old `tty-hello`'s listing,
+of them are now source in `examples/`, fourteen programs at the time,
+with one README. The new hello took the place of the old `tty-hello`'s listing,
 keeping its file and its name, and the new switches program the old
 `io-echo`'s, making the same bytes. They are ours, under the
 repository's licence, and the old `js/listing.js`, which read the
