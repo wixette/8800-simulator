@@ -3,8 +3,9 @@
 ;;; device: teletype
 ;;; memory: 4096
 ;
-; Needs 4 KB: the Load menu installs it first. RUN, then type a sum on the
-; Teletype with a space between each number and operator, and press Enter:
+; Needs 4 KB: Load, and Assemble, install it first. RUN, then type a sum
+; on the Teletype with a space between each number and operator, and press
+; Enter:
 ;
 ;   256 4 +        prints 260
 ;   2 3 4 * +      prints 14 (3 * 4, then + 2)
@@ -13,12 +14,16 @@
 ; Each number is pushed on the 8080's own stack when a space follows it,
 ; and each operator pops two and works on them, so the machine's stack is the
 ; calculator's stack. Results are 16 bits and printed unsigned:
-; 7 9 - prints 65534, which is -2 in two's complement.
+; 7 9 - prints 65534, which is -2 in two's complement. Dividing by zero
+; prints 65535. Type only digits, spaces and + - * /: any other key is
+; taken as a digit or an operator, and the answer is nonsense.
 ;
 ; Written by GHC students Mason, Stephen, Giselle, Delanie, Waleed, Nathan
 ; and Dimitri.
 ; Source: https://codeberg.org/GHC_Students/stackpancake (GPL-2.0).
-; Long comments are wrapped to fit the editor; the code is as they wrote it.
+; Long comments are wrapped to fit the editor, and the spelling in them
+; corrected. The code is as they wrote it but for four fixes, each marked
+; "Fix:" where it is.
 
 ; GHC Postfix Calculator
 ; Inputs for operations go in BC and DE
@@ -32,7 +37,7 @@ TIME    EQU     2AH     ; multiplication sign
 QUO     EQU     2FH	; division sign
 
 ; start and output instructions written by Mason, edited by Stephen, Giselle,
-; Delanie, Waleeed, Nathan, and Dimitri
+; Delanie, Waleed, Nathan, and Dimitri
 START:  
         LXI     SP, 04EFH       ; Keep the stack below the result at 04F0H
         LXI     H,  HELLO
@@ -43,6 +48,9 @@ START:
         MVI     C, 0AH
         CALL    PUTCH
 REPEAT:
+        LXI     SP, 04EFH       ; Fix: a fresh stack for every line, so that
+                                ; numbers left over, or an operator with too
+                                ; few, do not move it a little more each time
         LXI     H, INPUTMSG
         CALL    PROMP
         LXI     H, 05F0H
@@ -52,7 +60,7 @@ REPEAT:
         LXI     B, 0000H
         JMP     FWAIT
 
-;Input subroutiens
+;Input subroutines
 FWAIT:  
         IN      STATUS
         ANI     0001H
@@ -73,8 +81,8 @@ INT:
         SUI     30H  
         PUSH    PSW
         MOV     A, L
-        ADD     H
-        ANA     A
+        ORA     H               ; Fix: is HL zero? L OR H, as L + H is also
+                                ; zero for 511 (01FFH), and 5110 came out 257
         JNZ     INTMULT
         POP     PSW
         MOV     L,A
@@ -87,9 +95,9 @@ INTMULT:
         DAD     B
         JMP     FWAIT           ; return to input loop
 USEOP:  
-        POP     B               ; move numberes of off stack into BC and DE
+        POP     B               ; move numbers off of the stack into BC and DE
         POP     D
-        CPI     PLUS            ; checks accumlator for operation character
+        CPI     PLUS            ; checks accumulator for operation character
         CZ      ADDIT
         CPI     MIN
         CZ      SUBIT
@@ -129,8 +137,8 @@ PROMP:
 
 PUTCH:
         IN      STATUS          ; check status
-        ANI     80H             ; check for return char 
-        JNZ     PUTCH           ; loop (until return char is inputted)
+        ANI     80H             ; check if the teletype is still busy
+        JNZ     PUTCH           ; loop (until it is ready for the next char)
         MOV     A,C             ; move char from reg C to A
         OUT     DATA            ; print char in A to the teletype
         RET                     ; return to PROMP
@@ -146,6 +154,9 @@ ADDIT:
         RET            
 
 SUBIT:
+        PUSH    PSW             ; Fix: keep the operator in A. USEOP compares
+                                ; it again after this returns, and 60000 54613 -
+                                ; went on to multiply, as its 0D5H flipped is *
         PUSH    B
         MOV     A, C            ; get the low byte of BC
         CMA                     ; flip its bits
@@ -158,11 +169,11 @@ SUBYN:
         XCHG
         DAD     B               ; add the negative of BC
         POP     B
+        POP     PSW
         RET                     ; return the answer
 
 ;  Multiplication written by Nathan and Dimitri
 MULT:   LXI     H, 0000H        ; clear product register
-        MVI     A, 16           ; 16 bit positions to test
 MLOOP:
         MOV     A, B            ; shift BC right by 1
         RAR
@@ -178,13 +189,13 @@ MNO_ADD:
         CALL    RHL             ; rotate HL left
         XCHG                    ; swap back
         XRA     A               ; clear carry flag
-        MOV     A,C             ; see if BC has been fully rotated (B+C = 0)
-        ADD     B
-        ANA     A
-        JNZ     MLOOP           ; repeat until 16 bits checked
+        MOV     A,C             ; see if BC has been fully rotated (BC = 0)
+        ORA     B               ; Fix: C OR B, as C + B is also zero for
+                                ; 01FFH, and 3 1022 * came out 0
+        JNZ     MLOOP           ; repeat until no 1 bits are left
         RET                     ; product is in HL
 
-; Divsion, written by Stephen, works as Binary long division 
+; Division, written by Stephen, works as Binary long division 
 DIVIT:
         LXI     H, 0000H
         MVI     A, 10H
@@ -200,10 +211,10 @@ LDIV:
         XCHG
         Call    RHL
         XCHG
-        Call    RHL             ; shift remainder moast signifcant bit from
-                                ; divdend into lsb of remainder
-        MOV     A, H            ; check if reaminder is larger than divisor,
-                                ; jump to begenning if not
+        Call    RHL             ; shift remainder most significant bit from
+                                ; dividend into lsb of remainder
+        MOV     A, H            ; check if remainder is larger than divisor,
+                                ; jump to beginning if not
         CMP     B       
         JC      LDIV
         JNZ     DIVRES
@@ -215,14 +226,13 @@ DIVRES:
         XCHG                    ; swaps DE with HL
         CALL    SUBIT           ; DE - BC = HL        (HL is current remainder
                                 ; value)
-        POP     D               ; bring back saved divdend value into DE
+        POP     D               ; bring back saved dividend value into DE
         INX     D               ; add msb->lsb for quotient
-        JMP     LDIV            ; if the divisor is less than or equal to
-                                ; quotient HLT ; if program is not done, reapeat
+        JMP     LDIV            ; repeat for the next bit
 ODIV:   
         POP PSW
         XCHG
-        RET                     ; replace with RET
+        RET
 
 
 ; Subroutine for Mult and DIV
@@ -235,7 +245,7 @@ RHL:
         MOV     H,  A
         RET
 
-;Output Subroutines, writen by Waleed
+;Output Subroutines, written by Waleed
 ; Input: HL = unsigned 16-bit number
 ; Prints decimal digits to teletype port 1.
 PRINT16:

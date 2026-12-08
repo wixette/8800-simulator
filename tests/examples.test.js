@@ -517,7 +517,17 @@ test('postfix-calc: works the sums in its header', () => {
     assert.match(tty.getText(), /GHC Postfix Calculator/);
     for (const [sum, answer] of [['256 4 +', '260'], ['2 3 4 * +', '14'],
                                  ['2 3 4 + *', '14'], ['100 7 -', '93'],
-                                 ['84 4 /', '21'], ['7 9 -', '65534']]) {
+                                 ['84 4 /', '21'], ['7 9 -', '65534'],
+                                 // The three it got wrong as it came: a
+                                 // zero test that took 511 for 0, twice,
+                                 // and a - that went on to * (#31).
+                                 ['5110 1 +', '5111'], ['3 1022 *', '3066'],
+                                 ['60000 54613 -', '5387'],
+                                 ['60000 53248 -', '6752'],
+                                 // Too few for the operator, then numbers
+                                 // left over: the next line starts afresh.
+                                 ['+', '0'], ['1 2 3 +', '5'], ['9 4 -', '5'],
+                                 ['100 0 /', '65535']]) {
         const before = tty.getText().length;
         sio.receiveText(sum + '\r');
         settle();

@@ -1098,6 +1098,19 @@ l10n.MESSAGES = {
         'ko': 'AUX는 아무 데도 연결되어 있지 않습니다. 새 Altair도 마찬가지로, MITS는 두 AUX 스위치를 나중에 추가할 보드를 위해 비워 두었습니다.',
     },
 
+    'mem-installed-first': {
+        'en': '{size} of memory was installed first, as the program asks.',
+        'es': 'Primero se instalaron {size} de memoria, como pide el programa.',
+        'fr': '{size} de mémoire ont d’abord été installés, comme le demande le programme.',
+        'de': 'Zuerst wurden {size} Speicher eingebaut, wie das Programm es verlangt.',
+        'it': 'Prima sono stati installati {size} di memoria, come chiede il programma.',
+        'pt-BR': 'Primeiro foram instalados {size} de memória, como o programa pede.',
+        'zh': '已按程序的要求先安装了 {size} 内存。',
+        'zh-TW': '已依程式的要求先安裝了 {size} 記憶體。',
+        'ja': 'プログラムの求めに応じて、先にメモリを {size} 搭載しました。',
+        'ko': '프로그램이 요구하는 대로 먼저 메모리 {size}를 설치했습니다.',
+    },
+
     'unprotected-first': {
         'en': 'All memory was unprotected first.',
         'es': 'Primero se desprotegió toda la memoria.',

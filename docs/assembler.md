@@ -305,6 +305,14 @@ has 256 B of memory. Install more in the Memory menu.* Two parts of a
 program assembled to the same address (by `ORG`) are an error too,
 naming both lines.
 
+A program can say what it needs, with a header line as the examples
+have their name: `;;; memory: 4096` or `;;; memory: 8192`. It is then
+assembled for that much, and **Assemble** installs it first if there
+is less. Installing memory switches the machine off, as it does from
+the Memory menu, and the load switches it on again; the status line
+says that the memory was installed. A size the Memory menu does not
+offer is not used.
+
 ---
 
 ## Part 3 — Macros
@@ -586,7 +594,9 @@ in *Load*.
 gap, and RESET leaves the PC at 0000H. So an `ORG` puts the bytes at
 their addresses, with zeros below them, and an `END` start address is
 not used. **Assemble** follows both. None of the fifteen examples has
-either.
+either. An example's `;;; memory:` line (L15) is followed by both: the
+postfix calculator asks for 4 KB, and *Load* installs it as
+**Assemble** does.
 
 Both menus read the files once, when either first needs them.
 Choosing one here replaces the editor's text. If the editor holds

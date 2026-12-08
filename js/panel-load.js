@@ -87,30 +87,28 @@ panel.EXAMPLES = [
  * @param {string} text An examples/*.asm file.
  * @return {?{name: string, desc: string, device: string, memory: number,
  *     bytes: !Array<number>, text: string}} The program, or null if it
- *     does not assemble. Its memory is what it needs installed: 256
- *     unless a ";;; memory:" line asks for more. Its text has the line endings a text area
- *     gives back, so the editor can tell it is unchanged.
+ *     does not assemble, or asks for memory the machine cannot have. Its
+ *     memory is what it needs installed (panel.memoryAsked). Its text has
+ *     the line endings a text area gives back, so the editor can tell it
+ *     is unchanged.
  */
 panel.parseExample = function(text) {
     text = text.replace(/\r\n?/g, '\n');
     var meta = {};
-    var re = /^;;;\s*(name|desc|device|memory):\s*(.*)$/gm;
+    var re = /^;;;\s*(name|desc|device):\s*(.*)$/gm;
     var m;
     while ((m = re.exec(text))) {
         meta[m[1]] = m[2].trim();
     }
+    var memory = panel.memoryAsked(text);
     var result = Asm8080.assemble(text);
-    if (!result.ok || !result.size) {
+    if (!memory || !result.ok || !result.size) {
         return null;
     }
     // From 0000H, where every way of loading puts a program.
     var bytes = [];
     for (let a = 0; a <= result.end; a++) {
         bytes.push(result.memory.has(a) ? result.memory.get(a) : 0);
-    }
-    var memory = Number(meta.memory) || 256;
-    if (panel.MEM_SIZES.indexOf(memory) < 0) {
-        return null;
     }
     return {name: meta.name || '', desc: meta.desc || '',
             device: meta.device || '', memory: memory, bytes: bytes,
@@ -262,11 +260,7 @@ panel.loadExample = function(id) {
     if (!program) {
         return;
     }
-    // A program that needs more memory than is installed gets it first,
-    // as the reader would from the Memory menu.
-    if (program.memory > panel.sim.mem.length) {
-        panel.onSetMemSize(program.memory);
-    }
+    panel.installMemoryFor(program.memory);
     var loaded = panel.loadImage(program.bytes);
     // RUN is on the front panel wherever the program's output goes, but
     // where to look afterwards is not the same place.
@@ -394,6 +388,45 @@ panel.onBinaryFileChosen = function(event) {
  * @type {Array<number>}
  */
 panel.MEM_SIZES = [256, 4096, 8192];
+
+/**
+ * How much memory a program says it needs, with a header line such as
+ * ";;; memory: 4096", as the examples have their name (examples/README.md).
+ * @param {string} text The program's source.
+ * @return {number} The size asked for: 256 without the line, and 0 if
+ *     it asks for a size the Memory menu does not offer.
+ */
+panel.memoryAsked = function(text) {
+    var m = /^;;;\s*memory:\s*(.*)$/m.exec(text);
+    if (!m) {
+        return 256;
+    }
+    var size = Number(m[1].trim());
+    return panel.MEM_SIZES.indexOf(size) >= 0 ? size : 0;
+};
+
+/**
+ * Before a program goes in: installs the memory it asks for, if the
+ * machine has less, as the reader would from the Memory menu. That
+ * switches the machine off, and the load switches it on again, so the
+ * load's message says this instead of only that it switched it on.
+ * @param {number} memSize What the program needs, in bytes.
+ */
+panel.installMemoryFor = function(memSize) {
+    if (memSize <= panel.sim.mem.length) {
+        return;
+    }
+    panel.onSetMemSize(memSize);
+    panel.installedForPowerOn = memSize;
+};
+
+/**
+ * The memory installMemoryFor() put in for a load, in bytes, or 0: taken
+ * by the next message that reports that load's power-up, as
+ * panel.reassembledForPowerOn is.
+ * @type {number}
+ */
+panel.installedForPowerOn = 0;
 
 /**
  * When one of the installed-memory buttons is pressed. Installing

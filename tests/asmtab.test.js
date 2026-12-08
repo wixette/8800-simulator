@@ -16,6 +16,7 @@ import {asmtab} from '../js/asmtab.js';
 import {CPU8080} from '../js/8080.js';
 import {l10n} from '../js/l10n.js';
 import {panel} from '../js/panel.js';
+import '../js/panel-load.js';
 import {stub} from './stub.js';
 
 /** The classes a line's words are coloured with, in order. */
@@ -340,6 +341,97 @@ test('Assemble puts the PC where the program starts, and says so (U4, L8, #20)',
         assert.strictEqual(sim.mem[0x30], 0x74, what + ': the data at 0030H');
         assert.strictEqual(sim.mem[org == '0000H' ? 0 : 3], 0x31, what + ': LXI SP');
     }
+});
+
+test('a ";;; memory:" line asks for a size the Memory menu offers (L15)', () => {
+    assert.strictEqual(panel.memoryAsked(' NOP\n'), 256, 'no line, the smallest');
+    assert.strictEqual(panel.memoryAsked(';;; memory: 4096\n NOP\n'), 4096);
+    assert.strictEqual(panel.memoryAsked('; Hi\n;;;memory:8192 \n NOP\n'), 8192);
+    assert.strictEqual(panel.memoryAsked(';;; memory: 1234\n NOP\n'), 0,
+                       'not a size the machine can have');
+    assert.strictEqual(panel.memoryAsked(';;; memory: 4 KB\n NOP\n'), 0);
+    // An example that asks for one is not offered at all.
+    assert.strictEqual(panel.parseExample(';;; name: X\n;;; memory: 1234\n NOP\n'), null);
+    assert.strictEqual(panel.parseExample(';;; name: X\n;;; memory: 8192\n NOP\n').memory, 8192);
+});
+
+test('Assemble installs the memory a ";;; memory:" line asks for, first (L15)', (t) => {
+    // 300 bytes: too big for 256, so the line is all that lets it in.
+    const big = ' ORG 012BH\n HLT\n';
+    const order = [];
+    const sizes = [];
+    let sim = null;
+    const machine = (size) => ({
+        mem: new Array(size).fill(0), memLoads: 0,
+        unprotectAll() { return false; },
+        initMem() { order.push('clear'); this.mem.fill(0); },
+        loadMap(pairs) { order.push('load'); for (const [a, b] of pairs) this.mem[a] = b; },
+        reset() {}, flushDump() {}, showAddressAndData() {}, lastAddress: 0,
+    });
+    stub(t, global, {window: {clearTimeout() {}}});
+    stub(t, panel, {
+        ensurePoweredOn: () => true,
+        updateMemoryControls: () => {},
+        setStatus: () => {},
+        installedForPowerOn: 0,
+        onSetMemSize: (size) => { order.push('install ' + size); sim = machine(size); panel.sim = sim; },
+    });
+    stub(t, CPU8080, {set() {}});
+    let source = '';
+    t.mock.method(asmtab, 'source', () => ({value: source}));
+    // The real refresh, for the size it assembles for; nothing drawn.
+    const assemble = Asm8080.assemble;
+    t.mock.method(Asm8080, 'assemble', (text, options) => {
+        sizes.push(options.memSize);
+        return assemble.call(Asm8080, text, options);
+    });
+    for (const name of ['renderText', 'renderListing', 'renderErrors', 'refreshClear', 'requestPc']) {
+        t.mock.method(asmtab, name, () => {});
+    }
+    for (const [installed, line, want, installs] of [
+        [256, '', 256, []],
+        [256, ';;; memory: 4096\n', 4096, ['install 4096']],
+        [8192, ';;; memory: 4096\n', 8192, []],
+        [256, ';;; memory: 1234\n', 256, []]]) {
+        sim = machine(installed);
+        panel.sim = sim;
+        panel.installedForPowerOn = 0;
+        source = line + big;
+        order.length = 0;
+        sizes.length = 0;
+        asmtab.onAssemble();
+        const what = installed + ' B, ' + JSON.stringify(line);
+        assert.strictEqual(sizes[0], want, what + ': assembled for');
+        if (want < 0x12C) {
+            assert.deepStrictEqual(order, [], what + ': too big, so nothing goes in');
+            continue;
+        }
+        assert.deepStrictEqual(order, installs.concat(['clear', 'load']),
+                               what + ': installed before it goes in');
+        assert.strictEqual(sim.mem[0x12B], 0x76, what);
+        assert.strictEqual(panel.installedForPowerOn, installs.length ? 4096 : 0,
+                           what + ': for the message to say');
+    }
+    asmtab.loaded = null;
+});
+
+test('the status line says memory was installed, in place of "switched on" (L15)', (t) => {
+    stub(t, panel, {installedForPowerOn: 4096, reassembledForPowerOn: false});
+    const bar = {classList: {toggle() {}}};
+    const text = {textContent: ''};
+    stub(t, global, {document: {getElementById: (id) => id == 'status-bar' ? bar : text}});
+    panel.setStatus('example-loaded-tty', {name: 'X', bytes: 3}, '', true);
+    const note = l10n.getMessage('mem-installed-first').replace('{size}', '4 KB');
+    assert.ok(text.textContent.startsWith(note), text.textContent);
+    assert.ok(!text.textContent.includes(l10n.getMessage('powered-on-first')));
+    panel.setStatus('example-loaded-tty', {name: 'X', bytes: 3}, '', true);
+    assert.ok(text.textContent.startsWith(l10n.getMessage('powered-on-first')),
+              'the next load only switched it on');
+    // A message that reports no power-up leaves it for the one that does.
+    panel.installedForPowerOn = 4096;
+    panel.setStatus('asm-cleared', {});
+    assert.strictEqual(panel.installedForPowerOn, 4096);
+    panel.setStatus(null);
 });
 
 test('choosing an example asks first only if text would be lost (U5)', (t) => {

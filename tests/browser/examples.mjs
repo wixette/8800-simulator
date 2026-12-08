@@ -68,6 +68,32 @@ export default async function(h) {
     await js(`panel.sio.receiveText('256 4 +\\r')`); await sleep(1000);
     const calc = await js(`document.getElementById('tty-paper').textContent`);
     verify('postfix-calc works 256 4 +', /256 4 \+\s+260\s/.test(calc), JSON.stringify(calc.replace(/\s+/g, " ").trim()));
+    // And the status line says the memory went in, not only that it was
+    // switched on.
+    await press('#memory-button'); await sleep(300);
+    await press('#memory-dropdown li[data-value="256"]'); await sleep(300);
+    await press('#load-button'); await sleep(300);
+    await press('#load-dropdown li[data-value="example:postfix-calc"]'); await sleep(300);
+    const st3 = await statusText();
+    verify('Load says the 4 KB went in first', /^4 KB of memory was installed first/.test(st3) && !/switched on first/.test(st3), st3);
+    // The Assembler's way in does the same (L15): back to 256 bytes,
+    // and the listing still has no error, since it asks for 4 KB.
+    await press('#memory-button'); await sleep(300);
+    await press('#memory-dropdown li[data-value="256"]'); await sleep(300);
+    verify('back to 256 bytes', (await js(`panel.sim.mem.length`)) === 256);
+    await press('#nav-asm'); await sleep(300);
+    await press('#asm-examples-button'); await sleep(300);
+    await press('#asm-examples-list li[data-value="postfix-calc"]'); await sleep(400);
+    verify('the calculator in the editor shows no error at 256 bytes', await js(`document.getElementById('asm-errors').hidden`));
+    await press('#asm-assemble'); await sleep(400);
+    verify('Assemble installs 4 KB first', (await js(`panel.sim.mem.length`)) === 4096);
+    const st4 = await statusText();
+    verify('and says so', /^4 KB of memory was installed first/.test(st4), st4);
+    await press('#s-sw-run'); await sleep(500);
+    await press('#nav-tty'); await sleep(300);
+    await js(`panel.sio.receiveText('5110 1 +\\r')`); await sleep(1000);
+    const calc2 = await js(`document.getElementById('tty-paper').textContent`);
+    verify('postfix-calc works 5110 1 +', /5110 1 \+\s+5111\s/.test(calc2), JSON.stringify(calc2.replace(/\s+/g, " ").trim().slice(-80)));
     await viewport(390, 844); await press('#load-button'); await sleep(300);
     await press('#load-dropdown li[data-value="example:kill-the-bit"]'); await sleep(300);
     const ov = await js(`(() => { const e = document.getElementById('status-text'); return [e.scrollWidth, e.clientWidth, document.documentElement.scrollWidth]; })()`);
