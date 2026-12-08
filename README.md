@@ -163,7 +163,9 @@ tools below it, and a status line along the foot.
 - **The toolbar.** **Load** puts a program in. **Memory** installs
   256 bytes, as the Altair shipped, or 4 KB or 8 KB, as if you had
   fitted one or two 88-4MCS boards. Fitting a board meant opening the
-  case, so this switches the machine off. On the right are **Share**,
+  case, so this switches the machine off. A program that needs more
+  says so in its source (`;;; memory: 4096`), and Load or Assemble
+  installs it first. On the right are **Share**,
   the language (ten of them), and **About**.
 - **The dock** holds five tabs, one at a time: the **Teletype**, the
   **Assembler**, the **Debugger**, the **Tutorial**, and the
@@ -257,6 +259,10 @@ Try the *Teletype Examples* from the Load menu, in this order:
 4. **Guess my letter** is a game. It thinks of a letter and says
    HIGHER or LOWER. Halve the alphabet each time and 26 letters fall to
    five tries.
+5. **Postfix calculator**, written by students at the
+   [Grace Hopper Center](https://ghc.apsva.us/about-grace-hopper-center/),
+   works sums in Reverse Polish notation: type `2 3 4 * +` and press
+   Enter for 14. It needs 4 KB, which Load installs for you.
 
 The keys a PC keyboard lacks, such as BREAK, RUBOUT and LINE FEED, are
 along the top of the paper; on a phone, where the paper takes the whole
@@ -358,7 +364,7 @@ back). On a phone, the source and its bytes take turns, under the
   game by Dean McDaniel: a lit bit runs across the upper address lamps,
   and you kill it by flipping the sense switch under it at the right
   moment.
-- **Fourteen example programs** in all, each written in assembly
+- **Fifteen example programs** in all, each written in assembly
   language: **Load** puts one in memory, ready to RUN, and the Assembler's
   **Examples** shows its source. See [examples/](examples/README.md).
 - **Your own, in assembly language**: in the **Assembler** tab

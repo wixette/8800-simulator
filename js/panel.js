@@ -190,8 +190,11 @@ panel.setStatus = function(id, params, severity = '', afterPowerOn = false,
     panel.statusAfterPowerOn = afterPowerOn;
     // The power-up this reports may have put the box together first.
     panel.statusAfterReassemble = afterPowerOn && panel.reassembledForPowerOn;
+    // And it may have followed memory being installed (installMemoryFor).
+    panel.statusAfterInstall = afterPowerOn ? panel.installedForPowerOn : 0;
     if (afterPowerOn) {
         panel.reassembledForPowerOn = false;
+        panel.installedForPowerOn = 0;
     }
     panel.statusAfterUnprotect = afterUnprotect;
     panel.refreshStatus();
@@ -224,16 +227,22 @@ panel.refreshStatus = function() {
     // after their full stop; a space there reads as a hole in the middle
     // of the line.
     var notes = [];
+    // Installing memory is what switched it off, so that is said
+    // instead of only that it was switched on.
+    if (panel.statusAfterInstall) {
+        notes.push('mem-installed-first');
+    }
     if (panel.statusAfterReassemble) {
         notes.push('reassembled-first');
-    } else if (panel.statusAfterPowerOn) {
+    } else if (panel.statusAfterPowerOn && !panel.statusAfterInstall) {
         notes.push('powered-on-first');
     }
     if (panel.statusAfterUnprotect) {
         notes.push('unprotected-first');
     }
     for (let i = notes.length - 1; i >= 0; i--) {
-        var note = l10n.getMessage(notes[i]);
+        var note = l10n.getMessage(notes[i]).split('{size}').join(
+            panel.formatMemSize(panel.statusAfterInstall));
         msg = note + (/\u3002$/.test(note) ? '' : ' ') + msg;
     }
     text.textContent = msg;

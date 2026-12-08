@@ -210,10 +210,13 @@ asmtab.onEdit = function() {
 
 /**
  * Assembles the source for the listing and the marks, without loading
- * it, and redraws everything.
+ * it, and redraws everything. It is assembled for the memory installed,
+ * or for what a ";;; memory:" line asks, if more: Assemble installs that
+ * first (asmtab.onAssemble).
  */
 asmtab.refresh = function() {
-    var memSize = panel.sim ? panel.sim.mem.length : 256;
+    var memSize = Math.max(panel.sim ? panel.sim.mem.length : 256,
+                           panel.memoryAsked(asmtab.source().value));
     asmtab.result = Asm8080.assemble(asmtab.source().value,
                                      {memSize: memSize});
     asmtab.renderText();
@@ -1083,6 +1086,7 @@ asmtab.onAssemble = function() {
         panel.setStatus('asm-empty', {}, 'warn');
         return;
     }
+    panel.installMemoryFor(panel.memoryAsked(asmtab.source().value));
     var loaded = asmtab.load(result);
     // What the machine now holds, and the text it came from: the PC is
     // followed through this, and only while both still hold (U7).

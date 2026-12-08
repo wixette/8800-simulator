@@ -1098,6 +1098,19 @@ l10n.MESSAGES = {
         'ko': 'AUX는 아무 데도 연결되어 있지 않습니다. 새 Altair도 마찬가지로, MITS는 두 AUX 스위치를 나중에 추가할 보드를 위해 비워 두었습니다.',
     },
 
+    'mem-installed-first': {
+        'en': '{size} of memory was installed first, as the program asks.',
+        'es': 'Primero se instalaron {size} de memoria, como pide el programa.',
+        'fr': '{size} de mémoire ont d’abord été installés, comme le demande le programme.',
+        'de': 'Zuerst wurden {size} Speicher eingebaut, wie das Programm es verlangt.',
+        'it': 'Prima sono stati installati {size} di memoria, come chiede il programma.',
+        'pt-BR': 'Primeiro foram instalados {size} de memória, como o programa pede.',
+        'zh': '已按程序的要求先安装了 {size} 内存。',
+        'zh-TW': '已依程式的要求先安裝了 {size} 記憶體。',
+        'ja': 'プログラムの求めに応じて、先にメモリを {size} 搭載しました。',
+        'ko': '프로그램이 요구하는 대로 먼저 메모리 {size}를 설치했습니다.',
+    },
+
     'unprotected-first': {
         'en': 'All memory was unprotected first.',
         'es': 'Primero se desprotegió toda la memoria.',
@@ -3077,16 +3090,16 @@ l10n.MESSAGES = {
     },
 
     'asm-tutorial-note': {
-        'en': "More to try: the Assembler's Examples menu has fourteen programs, from lamps on the front panel to a game on the Teletype, macros included. Intel's own manual, in References, describes the whole language.",
-        'es': 'Más para probar: el menú Ejemplos del Ensamblador tiene catorce programas, desde luces en el panel frontal hasta un juego en el Teletipo, con macros incluidas. El propio manual de Intel, en Referencias, describe el lenguaje entero.',
-        'fr': 'Pour aller plus loin : le menu Exemples de l’Assembleur propose quatorze programmes, des voyants de la façade à un jeu sur le Téléscripteur, macros comprises. Le manuel d’Intel lui-même, dans Références, décrit tout le langage.',
-        'de': 'Zum Weitermachen: Das Menü Beispiele des Assemblers hat vierzehn Programme, von Lampen an der Frontplatte bis zu einem Spiel am Fernschreiber, Makros eingeschlossen. Intels eigenes Handbuch, unter Referenzen, beschreibt die ganze Sprache.',
-        'it': 'Per continuare: il menu Esempi dell’Assembler ha quattordici programmi, dalle luci del pannello frontale a un gioco sulla Telescrivente, macro comprese. Il manuale di Intel, in Riferimenti, descrive tutto il linguaggio.',
-        'pt-BR': 'Para continuar: o menu Exemplos do Montador tem catorze programas, das lâmpadas do painel frontal a um jogo no Teletipo, macros incluídas. O próprio manual da Intel, em Referências, descreve a linguagem inteira.',
-        'zh': '还可以试试：汇编器的“示例”菜单里有十四个程序，从前面板上的指示灯到电传打字机上的游戏，也包括宏。Intel 自己的手册（见“参考资料”）讲解了整个语言。',
-        'zh-TW': '還可以試試：組譯器的「範例」選單裡有十四個程式，從前面板上的指示燈到電傳打字機上的遊戲，也包括巨集。Intel 自己的手冊（見「參考資料」）講解了整個語言。',
-        'ja': 'さらに試すなら、アセンブラーのサンプルメニューに 14 本のプログラムがあります。フロントパネルのランプからテレタイプのゲームまで、マクロもあります。言語の全体は、参考資料にある Intel 自身のマニュアルにあります。',
-        'ko': '더 해 보려면: 어셈블러의 "예제" 메뉴에 앞판의 램프부터 텔레타이프의 게임까지, 매크로를 포함해 열네 개의 프로그램이 있습니다. 언어 전체는 참고 자료에 있는 Intel의 매뉴얼에 나옵니다.',
+        'en': "More to try: the Assembler's Examples menu has fifteen programs, from lamps on the front panel to a game on the Teletype, macros included. Intel's own manual, in References, describes the whole language.",
+        'es': 'Más para probar: el menú Ejemplos del Ensamblador tiene quince programas, desde luces en el panel frontal hasta un juego en el Teletipo, con macros incluidas. El propio manual de Intel, en Referencias, describe el lenguaje entero.',
+        'fr': 'Pour aller plus loin : le menu Exemples de l’Assembleur propose quinze programmes, des voyants de la façade à un jeu sur le Téléscripteur, macros comprises. Le manuel d’Intel lui-même, dans Références, décrit tout le langage.',
+        'de': 'Zum Weitermachen: Das Menü Beispiele des Assemblers hat fünfzehn Programme, von Lampen an der Frontplatte bis zu einem Spiel am Fernschreiber, Makros eingeschlossen. Intels eigenes Handbuch, unter Referenzen, beschreibt die ganze Sprache.',
+        'it': 'Per continuare: il menu Esempi dell’Assembler ha quindici programmi, dalle luci del pannello frontale a un gioco sulla Telescrivente, macro comprese. Il manuale di Intel, in Riferimenti, descrive tutto il linguaggio.',
+        'pt-BR': 'Para continuar: o menu Exemplos do Montador tem quinze programas, das lâmpadas do painel frontal a um jogo no Teletipo, macros incluídas. O próprio manual da Intel, em Referências, descreve a linguagem inteira.',
+        'zh': '还可以试试：汇编器的“示例”菜单里有十五个程序，从前面板上的指示灯到电传打字机上的游戏，也包括宏。Intel 自己的手册（见“参考资料”）讲解了整个语言。',
+        'zh-TW': '還可以試試：組譯器的「範例」選單裡有十五個程式，從前面板上的指示燈到電傳打字機上的遊戲，也包括巨集。Intel 自己的手冊（見「參考資料」）講解了整個語言。',
+        'ja': 'さらに試すなら、アセンブラーのサンプルメニューに 15 本のプログラムがあります。フロントパネルのランプからテレタイプのゲームまで、マクロもあります。言語の全体は、参考資料にある Intel 自身のマニュアルにあります。',
+        'ko': '더 해 보려면: 어셈블러의 "예제" 메뉴에 앞판의 램프부터 텔레타이프의 게임까지, 매크로를 포함해 열다섯 개의 프로그램이 있습니다. 언어 전체는 참고 자료에 있는 Intel의 매뉴얼에 나옵니다.',
     },
 
     'basic-title': {

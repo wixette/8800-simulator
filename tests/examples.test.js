@@ -24,7 +24,7 @@ const EXAMPLES = loadExamples();
 
 /** Creates a powered-on simulator holding the given example at its org. */
 function simFor(example) {
-    const fixture = createSim();
+    const fixture = createSim(example.memory);
     fixture.sim.powerOn();
     flushTimers();
     fixture.sim.initMem(false);
@@ -83,10 +83,15 @@ test('both menus offer every example, and only real ones', () => {
                         'the Assembler keeps no list of its own');
 });
 
-test('every example fits the smallest machine, and says where to watch', () => {
+test('every example fits its machine, and says where to watch', () => {
+    // The smallest machine, unless a ';;; memory:' header asks for one
+    // of the sizes the Memory menu offers, which loading it installs.
     for (const example of EXAMPLES) {
-        assert.ok(example.org + example.bytes.length <= 256,
-                  example.id + ' does not fit the 256 byte machine');
+        assert.ok([256, 4096, 8192].includes(example.memory),
+                  example.id + ': ;;; memory: must be 4096 or 8192');
+        assert.ok(example.org + example.bytes.length <= example.memory,
+                  example.id + ' does not fit the ' + example.memory +
+                      ' byte machine');
         assert.ok(['panel', 'teletype'].includes(example.device),
                   example.id + ' needs a ";;; device: panel" or' +
                       ' ";;; device: teletype" header');
@@ -496,4 +501,38 @@ test('the README\'s assembly program makes exactly the bytes toggled in by hand'
     assert.strictEqual(loadExample('adder').hex,
                        '3a 80 00 47 3a 81 00 80 32 82 00 c3 00 00',
                        'the bytes Your first program, by hand, toggles in');
+});
+
+test('postfix-calc: works the sums in its header', () => {
+    const {sim, sio, tty} = ttySimFor('postfix-calc');
+    const settle = () => {
+        let last = -1, idle = 0;
+        for (let i = 0; i < 20000; i++) {
+            sim.step(500);
+            const n = tty.getText().length;
+            if (n !== last) { last = n; idle = 0; } else if (++idle > 40) return;
+        }
+    };
+    settle();
+    assert.match(tty.getText(), /GHC Postfix Calculator/);
+    for (const [sum, answer] of [['256 4 +', '260'], ['2 3 4 * +', '14'],
+                                 ['2 3 4 + *', '14'], ['100 7 -', '93'],
+                                 ['84 4 /', '21'], ['7 9 -', '65534'],
+                                 // The three it got wrong as it came: a
+                                 // zero test that took 511 for 0, twice,
+                                 // and a - that went on to * (#31).
+                                 ['5110 1 +', '5111'], ['3 1022 *', '3066'],
+                                 ['60000 54613 -', '5387'],
+                                 ['60000 53248 -', '6752'],
+                                 // Too few for the operator, then numbers
+                                 // left over: the next line starts afresh.
+                                 ['+', '0'], ['1 2 3 +', '5'], ['9 4 -', '5'],
+                                 ['100 0 /', '65535']]) {
+        const before = tty.getText().length;
+        sio.receiveText(sum + '\r');
+        settle();
+        const reply = tty.getText().slice(before);
+        assert.match(reply, new RegExp('\\n' + answer + '\\n'),
+                     sum + ' should print ' + answer + ', printed: ' + reply);
+    }
 });

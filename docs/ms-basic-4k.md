@@ -1169,7 +1169,8 @@ and its map strip are in the dock's Debugger. D4 itself is unchanged.
 ## Part 5 — Example programs
 
 > *Since v1.6.0* the examples are 8080 assembly source, fourteen of
-> them, offered in the Load menu and in the Assembler's Examples menu;
+> them (fifteen since v1.10.0, with the postfix calculator), offered
+> in the Load menu and in the Assembler's Examples menu;
 > `tty-hello` now counts its message from `$` and is 36 bytes. The
 > current set, its bytes and its order are in
 > [../examples/README.md](../examples/README.md) and `panel.EXAMPLES`.
