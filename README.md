@@ -358,7 +358,7 @@ back). On a phone, the source and its bytes take turns, under the
   game by Dean McDaniel: a lit bit runs across the upper address lamps,
   and you kill it by flipping the sense switch under it at the right
   moment.
-- **Fourteen example programs** in all, each written in assembly
+- **Fifteen example programs** in all, each written in assembly
   language: **Load** puts one in memory, ready to RUN, and the Assembler's
   **Examples** shows its source. See [examples/](examples/README.md).
 - **Your own, in assembly language**: in the **Assembler** tab

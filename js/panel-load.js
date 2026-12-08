@@ -76,6 +76,7 @@ panel.EXAMPLES = [
     'tty-subroutines',
     'print-number',
     'guess-letter',
+    'postfix-calc',
 ];
 
 /**
@@ -84,15 +85,16 @@ panel.EXAMPLES = [
  * bytes, and the Assembler's Examples menu shows the source (U5 in
  * docs/assembler.md).
  * @param {string} text An examples/*.asm file.
- * @return {?{name: string, desc: string, device: string,
+ * @return {?{name: string, desc: string, device: string, memory: number,
  *     bytes: !Array<number>, text: string}} The program, or null if it
- *     does not assemble. Its text has the line endings a text area
+ *     does not assemble. Its memory is what it needs installed: 256
+ *     unless a ";;; memory:" line asks for more. Its text has the line endings a text area
  *     gives back, so the editor can tell it is unchanged.
  */
 panel.parseExample = function(text) {
     text = text.replace(/\r\n?/g, '\n');
     var meta = {};
-    var re = /^;;;\s*(name|desc|device):\s*(.*)$/gm;
+    var re = /^;;;\s*(name|desc|device|memory):\s*(.*)$/gm;
     var m;
     while ((m = re.exec(text))) {
         meta[m[1]] = m[2].trim();
@@ -106,8 +108,13 @@ panel.parseExample = function(text) {
     for (let a = 0; a <= result.end; a++) {
         bytes.push(result.memory.has(a) ? result.memory.get(a) : 0);
     }
+    var memory = Number(meta.memory) || 256;
+    if (panel.MEM_SIZES.indexOf(memory) < 0) {
+        return null;
+    }
     return {name: meta.name || '', desc: meta.desc || '',
-            device: meta.device || '', bytes: bytes, text: text};
+            device: meta.device || '', memory: memory, bytes: bytes,
+            text: text};
 };
 
 /**
@@ -254,6 +261,11 @@ panel.loadExample = function(id) {
     var program = panel.examplePrograms && panel.examplePrograms[id];
     if (!program) {
         return;
+    }
+    // A program that needs more memory than is installed gets it first,
+    // as the reader would from the Memory menu.
+    if (program.memory > panel.sim.mem.length) {
+        panel.onSetMemSize(program.memory);
     }
     var loaded = panel.loadImage(program.bytes);
     // RUN is on the front panel wherever the program's output goes, but

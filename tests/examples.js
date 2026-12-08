@@ -20,17 +20,20 @@ const EXAMPLES_DIR = path.join(import.meta.dirname, '..', 'examples');
  * Reads one example.
  * @param {string} text The file contents.
  * @param {string} id The example's file name without its extension.
- * @return {Object} {id, name, desc, device, org, bytes, hex, text}.
+ * @return {Object} {id, name, desc, device, memory, org, bytes, hex,
+ *     text}. memory is what the program needs installed: 256 unless a
+ *     ';;; memory:' header asks for more.
  */
 function parseExample(text, id) {
     const meta = {};
-    for (const m of text.matchAll(/^;;;\s*(name|desc|device):\s*(.*)$/gm)) {
+    for (const m of text.matchAll(/^;;;\s*(name|desc|device|memory):\s*(.*)$/gm)) {
         meta[m[1]] = m[2].trim();
     }
     if (!meta.name) {
         throw new Error(id + ': the source has no ";;; name:" header');
     }
-    const result = Asm8080.assemble(text, {memSize: 256});
+    const memory = Number(meta.memory) || 256;
+    const result = Asm8080.assemble(text, {memSize: memory});
     if (!result.ok) {
         throw new Error(id + ': does not assemble: ' +
                         JSON.stringify(result.errors));
@@ -44,6 +47,7 @@ function parseExample(text, id) {
         name: meta.name,
         desc: meta.desc || '',
         device: meta.device || '',
+        memory: memory,
         org: result.start,
         bytes: bytes,
         hex: bytes.map((b) => b.toString(16).padStart(2, '0')).join(' '),
